@@ -150,31 +150,31 @@ Other exceptions, such as allocation errors, still propagate.
 
 Fine provides implementations for the following types:
 
-| C++ Type                             | Encoder | Decoder | Elixir Type                 |
-| ------------------------------------ | ------- | ------- | --------------------------- |
-| `fine::Term`                         | x       | x       | `term`                      |
-| `int64_t`                            | x       | x       | `integer`                   |
-| `uint64_t`                           | x       | x       | `non_neg_integer`           |
-| `double`                             | x       | x       | `float`                     |
-| `bool`                               | x       | x       | `boolean`                   |
-| `ErlNifPid`                          | x       | x       | `pid`                       |
-| `ErlNifBinary`                       | x       | x       | `binary`                    |
-| `std::string_view`                   | x       | x       | `binary`                    |
-| `std::string`                        | x       | x       | `binary`                    |
-| `fine::Atom`                         | x       | x       | `atom`                      |
-| `std::nullopt_t`                     | x       |         | `nil`                       |
-| `std::optional<T>`                   | x       | x       | `a \| nil`                  |
-| `std::variant<Args...>`              | x       | x       | `a \| b \| ... \| c`        |
-| `std::tuple<Args...>`                | x       | x       | `{a, b, ..., c}`            |
-| `std::vector<T>`                     | x       | x       | `list(a)`                   |
-| `std::map<K, V>`                     | x       | x       | `%{k => v}`                 |
-| `std::unordered_map<K, V>`           | x       | x       | `%{k => v}`                 |
-| `std::multimap<K, V>`                | x       | x       | `list({k, v})`              |
-| `std::unordered_multimap<K, V>`      | x       | x       | `list({k, v})`              |
-| `fine::ResourcePtr<T>`               | x       | x       | `reference`                 |
-| `T` with [struct metadata](#structs) | x       | x       | `%a{}`                      |
-| `fine::Ok<Args...>`                  | x       |         | `{:ok, ...}`                |
-| `fine::Error<Args...>`               | x       |         | `{:error, ...}`             |
+| C++ Type                                      | Encoder | Decoder | Elixir Type           |
+| --------------------------------------------- | ------- | ------- | --------------------- |
+| `fine::Term`                                  | x       | x       | `term`                |
+| `int8_t`, `int16_t`, `int32_t`, `int64_t`     | x       | x       | `integer`             |
+| `uint8_t`, `uint16_t`, `uint32_t`, `uint64_t` | x       | x       | `non_neg_integer`     |
+| `double`                                      | x       | x       | `float`               |
+| `bool`                                        | x       | x       | `boolean`             |
+| `ErlNifPid`                                   | x       | x       | `pid`                 |
+| `ErlNifBinary`                                | x       | x       | `binary`              |
+| `std::string_view`                            | x       | x       | `binary`              |
+| `std::string`                                 | x       | x       | `binary`              |
+| `fine::Atom`                                  | x       | x       | `atom`                |
+| `std::nullopt_t`                              | x       |         | `nil`                 |
+| `std::optional<T>`                            | x       | x       | `a \| nil`            |
+| `std::variant<Args...>`                       | x       | x       | `a \| b \| ... \| c`  |
+| `std::tuple<Args...>`                         | x       | x       | `{a, b, ..., c}`      |
+| `std::vector<T>`                              | x       | x       | `list(a)`             |
+| `std::map<K, V>`                              | x       | x       | `%{k => v}`           |
+| `std::unordered_map<K, V>`                    | x       | x       | `%{k => v}`           |
+| `std::multimap<K, V>`                         | x       | x       | `list({k, v})`        |
+| `std::unordered_multimap<K, V>`               | x       | x       | `list({k, v})`        |
+| `fine::ResourcePtr<T>`                        | x       | x       | `reference`           |
+| `T` with [struct metadata](#structs)          | x       | x       | `%a{}`                |
+| `fine::Ok<Args...>`                           | x       |         | `{:ok, ...}`          |
+| `fine::Error<Args...>`                        | x       |         | `{:error, ...}`       |
 
 > #### ERL_NIF_TERM {: .warning}
 >
