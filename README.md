@@ -150,31 +150,31 @@ Other exceptions, such as allocation errors, still propagate.
 
 Fine provides implementations for the following types:
 
-| C++ Type                                      | Encoder | Decoder | Elixir Type           |
-| --------------------------------------------- | ------- | ------- | --------------------- |
-| `fine::Term`                                  | x       | x       | `term`                |
-| `int8_t`, `int16_t`, `int32_t`, `int64_t`     | x       | x       | `integer`             |
-| `uint8_t`, `uint16_t`, `uint32_t`, `uint64_t` | x       | x       | `non_neg_integer`     |
-| `double`                                      | x       | x       | `float`               |
-| `bool`                                        | x       | x       | `boolean`             |
-| `ErlNifPid`                                   | x       | x       | `pid`                 |
-| `ErlNifBinary`                                | x       | x       | `binary`              |
-| `std::string_view`                            | x       | x       | `binary`              |
-| `std::string`                                 | x       | x       | `binary`              |
-| `fine::Atom`                                  | x       | x       | `atom`                |
-| `std::nullopt_t`                              | x       |         | `nil`                 |
-| `std::optional<T>`                            | x       | x       | `a \| nil`            |
-| `std::variant<Args...>`                       | x       | x       | `a \| b \| ... \| c`  |
-| `std::tuple<Args...>`                         | x       | x       | `{a, b, ..., c}`      |
-| `std::vector<T>`                              | x       | x       | `list(a)`             |
-| `std::map<K, V>`                              | x       | x       | `%{k => v}`           |
-| `std::unordered_map<K, V>`                    | x       | x       | `%{k => v}`           |
-| `std::multimap<K, V>`                         | x       | x       | `list({k, v})`        |
-| `std::unordered_multimap<K, V>`               | x       | x       | `list({k, v})`        |
-| `fine::ResourcePtr<T>`                        | x       | x       | `reference`           |
-| `T` with [struct metadata](#structs)          | x       | x       | `%a{}`                |
-| `fine::Ok<Args...>`                           | x       |         | `{:ok, ...}`          |
-| `fine::Error<Args...>`                        | x       |         | `{:error, ...}`       |
+| C++ Type                                      | Encoder | Decoder | Elixir Type          |
+| --------------------------------------------- | ------- | ------- | -------------------- |
+| `fine::Term`                                  | x       | x       | `term`               |
+| `int8_t`, `int16_t`, `int32_t`, `int64_t`     | x       | x       | `integer`            |
+| `uint8_t`, `uint16_t`, `uint32_t`, `uint64_t` | x       | x       | `non_neg_integer`    |
+| `double`                                      | x       | x       | `float`              |
+| `bool`                                        | x       | x       | `boolean`            |
+| `ErlNifPid`                                   | x       | x       | `pid`                |
+| `ErlNifBinary`                                | x       | x       | `binary`             |
+| `std::string_view`                            | x       | x       | `binary`             |
+| `std::string`                                 | x       | x       | `binary`             |
+| `fine::Atom`                                  | x       | x       | `atom`               |
+| `std::nullopt_t`                              | x       |         | `nil`                |
+| `std::optional<T>`                            | x       | x       | `a \| nil`           |
+| `std::variant<Args...>`                       | x       | x       | `a \| b \| ... \| c` |
+| `std::tuple<Args...>`                         | x       | x       | `{a, b, ..., c}`     |
+| `std::vector<T>`                              | x       | x       | `list(a)`            |
+| `std::map<K, V>`                              | x       | x       | `%{k => v}`          |
+| `std::unordered_map<K, V>`                    | x       | x       | `%{k => v}`          |
+| `std::multimap<K, V>`                         | x       | x       | `list({k, v})`       |
+| `std::unordered_multimap<K, V>`               | x       | x       | `list({k, v})`       |
+| `fine::ResourcePtr<T>`                        | x       | x       | `reference`          |
+| `T` with [struct metadata](#structs)          | x       | x       | `%a{}`               |
+| `fine::Ok<Args...>`                           | x       |         | `{:ok, ...}`         |
+| `fine::Error<Args...>`                        | x       |         | `{:error, ...}`      |
 
 > #### ERL_NIF_TERM {: .warning}
 >
@@ -575,16 +575,15 @@ to define a type alias with `using`/`typedef` to keep signatures brief.
 ## Synchronization
 
 Erlang is a multi-process environment where each process is guaranteed to be
-isolated from other processes.  When dealing with NIFs, the same C++ function
+isolated from other processes. When dealing with NIFs, the same C++ function
 can be called from multiple Erlang processes simultaneously, leading to race
 conditions. While C++ provides synchronization mechanisms, these are unknown to
-Erlang and cannot take advantage of tools like *lock checker* or *lcnt*.
+Erlang and cannot take advantage of tools like _lock checker_ or _lcnt_.
 
 Fine provides analogues to `std::mutex`, `std::shared_mutex`, and
 `std::condition_variable`, respectively called `fine::Mutex`,
-`fine::SharedMutex`, and `fine::ConditionVariable`. All of their implementations 
+`fine::SharedMutex`, and `fine::ConditionVariable`. All of their implementations
 are provided in the `<fine/sync.h>` header.
-
 
 `fine::Mutex` and `fine::SharedMutex` are compatible with `std::unique_lock`
 and `std::shared_lock`. For example:
@@ -610,6 +609,7 @@ fine::SharedMutex mutex;
 While `fine::Mutex` and `fine::SharedMutex` can be created using their default
 constructors, users might want to explore their constructors accepting debug
 information:
+
 ```c++
 fine::Mutex mutex("app_name", "type_name");
 fine::Mutex mutex("app_name", "type_name", "instance_name");
@@ -620,11 +620,12 @@ fine::SharedMutex rwlock("app_name", "type_name", "instance_name");
 Conventionnally, `"app_name"` is a string representation of the application
 associated with the loaded NIFs, `"type_name"` is the type wrapped by the
 synchronization primitive, and `"instance_name"` identifies and instance of the
-type indivually.  The `"instance_name"` is normally omitted if
+type indivually. The `"instance_name"` is normally omitted if
 the synchronization primitive is global.
 
-Say we were making a wrapper for *libmy_lib* in a app named *my_lib*, we
-would create a read/write lock for an object of type *my_object* like so:
+Say we were making a wrapper for _libmy_lib_ in a app named _my_lib_, we
+would create a read/write lock for an object of type _my_object_ like so:
+
 ```c++
 struct my_object;
 const char* my_object__name(struct my_object*);
@@ -650,7 +651,7 @@ std::thread t2([&]() {
     auto lock = std::unique_lock{mutex};
     notified = true;
   }
-  
+
   cond.notify_all();
 });
 
@@ -699,7 +700,7 @@ describes how to leverage these callbacks while using Fine.
 ### Load
 
 The NIF load callback is called by the ERTS when the NIFs are being loaded by
-`:erlang.load_nif/2`.  Fine allows customizing the behavior of the load callback
+`:erlang.load_nif/2`. Fine allows customizing the behavior of the load callback
 using the `fine::Registration::register_load` function:
 
 ```c++
@@ -714,7 +715,7 @@ static auto load_registration = fine::Registration::register_load([](ErlNifEnv *
 ### Unload
 
 The NIF unload callback is called by the ERTS when the NIFs are being unloaded
-from the runtime.  Fine allows customizing the behavior of the unload callback
+from the runtime. Fine allows customizing the behavior of the unload callback
 using the `fine::Registration::register_unload` function:
 
 ```c++

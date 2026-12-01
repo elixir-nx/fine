@@ -329,7 +329,8 @@ template <typename T> struct ResourceWrapper {
           decltype(std::declval<U>().destructor(std::declval<ErlNifEnv *>())),
           void>::value>::type> : std::true_type {};
 
-  static void stop(ErlNifEnv *env, void *ptr, ErlNifEvent event, int is_direct_call) {
+  static void stop(ErlNifEnv *env, void *ptr, ErlNifEvent event,
+                   int is_direct_call) {
     auto resource_wrapper = reinterpret_cast<ResourceWrapper<T> *>(ptr);
 
     if (resource_wrapper->initialized) {
@@ -342,14 +343,14 @@ template <typename T> struct ResourceWrapper {
 
   template <typename U>
   struct has_select_stop<
-      U,
-      typename std::enable_if<std::is_same<
-          decltype(std::declval<U>().select_stop(std::declval<ErlNifEnv *>(),
-                                                 std::declval<ErlNifEvent>(),
-                                                 std::declval<bool>())),
-          void>::value>::type> : std::true_type {};
+      U, typename std::enable_if<std::is_same<
+             decltype(std::declval<U>().select_stop(std::declval<ErlNifEnv *>(),
+                                                    std::declval<ErlNifEvent>(),
+                                                    std::declval<bool>())),
+             void>::value>::type> : std::true_type {};
 
-  static void down(ErlNifEnv *env, void *ptr, ErlNifPid *pid, ErlNifMonitor *mon) {
+  static void down(ErlNifEnv *env, void *ptr, ErlNifPid *pid,
+                   ErlNifMonitor *mon) {
     auto resource_wrapper = reinterpret_cast<ResourceWrapper<T> *>(ptr);
 
     if (resource_wrapper->initialized) {
@@ -362,14 +363,13 @@ template <typename T> struct ResourceWrapper {
 
   template <typename U>
   struct has_monitor_down<
-      U,
-      typename std::enable_if<std::is_same<
-          decltype(std::declval<U>().monitor_down(std::declval<ErlNifEnv *>(),
-                                                  std::declval<const ErlNifPid &>(),
-                                                  std::declval<const ErlNifMonitor &>())),
-          void>::value>::type> : std::true_type {};
+      U, typename std::enable_if<std::is_same<
+             decltype(std::declval<U>().monitor_down(
+                 std::declval<ErlNifEnv *>(), std::declval<const ErlNifPid &>(),
+                 std::declval<const ErlNifMonitor &>())),
+             void>::value>::type> : std::true_type {};
 
-  static void dyncall(ErlNifEnv *env, void *ptr , void *call_data) {
+  static void dyncall(ErlNifEnv *env, void *ptr, void *call_data) {
     auto resource_wrapper = reinterpret_cast<ResourceWrapper<T> *>(ptr);
 
     if (resource_wrapper->initialized) {
@@ -382,11 +382,10 @@ template <typename T> struct ResourceWrapper {
 
   template <typename U>
   struct has_dynamic_call<
-      U,
-      typename std::enable_if<std::is_same<
-          decltype(std::declval<U>().dynamic_call(std::declval<ErlNifEnv *>(),
-                                                  std::declval<void *>())),
-          void>::value>::type> : std::true_type {};
+      U, typename std::enable_if<std::is_same<
+             decltype(std::declval<U>().dynamic_call(
+                 std::declval<ErlNifEnv *>(), std::declval<void *>())),
+             void>::value>::type> : std::true_type {};
 };
 } // namespace __private__
 
@@ -608,7 +607,8 @@ template <> struct Decoder<int8_t> {
     if (integer < std::numeric_limits<int8_t>::min() ||
         integer > std::numeric_limits<int8_t>::max()) {
       return DecodeError{"decode failed, the given integer "
-                         "cannot be encoded in 8 bits (signed)", term};
+                         "cannot be encoded in 8 bits (signed)",
+                         term};
     }
     return static_cast<int8_t>(integer);
   }
@@ -623,7 +623,8 @@ template <> struct Decoder<uint8_t> {
     }
     if (integer > std::numeric_limits<uint8_t>::max()) {
       return DecodeError{"decode failed, the given integer "
-                         "cannot be encoded in 8 bits (unsigned)", term};
+                         "cannot be encoded in 8 bits (unsigned)",
+                         term};
     }
     return static_cast<uint8_t>(integer);
   }
@@ -639,7 +640,8 @@ template <> struct Decoder<int16_t> {
     if (integer < std::numeric_limits<int16_t>::min() ||
         integer > std::numeric_limits<int16_t>::max()) {
       return DecodeError{"decode failed, the given integer "
-                         "cannot be encoded in 16 bits (signed)", term};
+                         "cannot be encoded in 16 bits (signed)",
+                         term};
     }
     return static_cast<int16_t>(integer);
   }
@@ -654,7 +656,8 @@ template <> struct Decoder<uint16_t> {
     }
     if (integer > std::numeric_limits<uint16_t>::max()) {
       return DecodeError{"decode failed, the given integer "
-                         "cannot be encoded in 16 bits (unsigned)", term};
+                         "cannot be encoded in 16 bits (unsigned)",
+                         term};
     }
     return static_cast<uint16_t>(integer);
   }
@@ -670,7 +673,8 @@ template <> struct Decoder<int32_t> {
     if (integer < std::numeric_limits<int32_t>::min() ||
         integer > std::numeric_limits<int32_t>::max()) {
       return DecodeError{"decode failed, the given integer "
-                         "cannot be encoded in 32 bits (signed)", term};
+                         "cannot be encoded in 32 bits (signed)",
+                         term};
     }
     return static_cast<int32_t>(integer);
   }
@@ -685,7 +689,8 @@ template <> struct Decoder<uint32_t> {
     }
     if (integer > std::numeric_limits<uint32_t>::max()) {
       return DecodeError{"decode failed, the given integer "
-                         "cannot be encoded in 32 bits (unsigned)", term};
+                         "cannot be encoded in 32 bits (unsigned)",
+                         term};
     }
     return static_cast<uint32_t>(integer);
   }
@@ -1563,9 +1568,9 @@ public:
 
   template <typename T>
   static Registration register_resource(const char *name) {
-    Registration::resources.push_back({&fine::ResourcePtr<T>::resource_type,
-                                       name,
-                                       __private__::ResourceWrapper<T>::resource_type_init()});
+    Registration::resources.push_back(
+        {&fine::ResourcePtr<T>::resource_type, name,
+         __private__::ResourceWrapper<T>::resource_type_init()});
     return {};
   }
 
@@ -1619,8 +1624,8 @@ private:
 
   friend bool __private__::init_resources(ErlNifEnv *env);
 
-  inline static std::vector<std::tuple<ErlNifResourceType **, const char *,
-                                       ErlNifResourceTypeInit>>
+  inline static std::vector<
+      std::tuple<ErlNifResourceType **, const char *, ErlNifResourceTypeInit>>
       resources = {};
 
   inline static std::vector<ErlNifFunc> erl_nif_funcs = {};

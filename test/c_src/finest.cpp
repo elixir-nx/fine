@@ -36,9 +36,7 @@ ErlNifEvent create_test_event() {
 
 bool is_valid_test_event(ErlNifEvent event) { return event != nullptr; }
 
-bool close_test_event(ErlNifEvent event) {
-  return CloseHandle(event) != FALSE;
-}
+bool close_test_event(ErlNifEvent event) { return CloseHandle(event) != FALSE; }
 
 int64_t test_event_id(ErlNifEvent event) {
   return static_cast<int64_t>(reinterpret_cast<std::intptr_t>(event));
@@ -50,9 +48,7 @@ bool is_valid_test_event(ErlNifEvent event) { return event >= 0; }
 
 bool close_test_event(ErlNifEvent event) { return close(event) == 0; }
 
-int64_t test_event_id(ErlNifEvent event) {
-  return static_cast<int64_t>(event);
-}
+int64_t test_event_id(ErlNifEvent event) { return static_cast<int64_t>(event); }
 #endif
 } // namespace
 
@@ -76,10 +72,10 @@ struct TestResource {
   ErlNifPid pid;
   std::string binary;
   using DyncallData = struct {
-      int64_t op; // char: '+', '-', '*', '/'
-      int64_t x;
-      int64_t y;
-      int64_t res;
+    int64_t op; // char: '+', '-', '*', '/'
+    int64_t x;
+    int64_t y;
+    int64_t res;
   };
 
   TestResource(ErlNifPid pid) : pid(pid), binary("hello world") {}
@@ -110,13 +106,13 @@ struct TestResource {
   }
 
   // {stop}
-  void select_stop(ErlNifEnv* env, ErlNifEvent event, bool direct_call) {
+  void select_stop(ErlNifEnv *env, ErlNifEvent event, bool direct_call) {
     auto msg_env = enif_alloc_env();
     fine::Term msg;
     if (close_test_event(event)) {
-      msg = fine::encode(msg_env, fine::Ok(std::make_tuple(test_event_id(event), direct_call)));
-    }
-    else {
+      msg = fine::encode(msg_env, fine::Ok(std::make_tuple(test_event_id(event),
+                                                           direct_call)));
+    } else {
       msg = fine::encode(msg_env, atoms::error);
     }
     enif_send(env, &this->pid, msg_env, msg);
@@ -124,10 +120,10 @@ struct TestResource {
   }
 
   // {down}
-  void monitor_down(ErlNifEnv* env, ErlNifPid mon_pid, const ErlNifMonitor& mon) {
+  void monitor_down(ErlNifEnv *env, ErlNifPid mon_pid,
+                    const ErlNifMonitor &mon) {
     auto msg_env = enif_alloc_env();
-    auto msg = enif_make_tuple3(msg_env,
-                                fine::encode(msg_env, atoms::down),
+    auto msg = enif_make_tuple3(msg_env, fine::encode(msg_env, atoms::down),
                                 enif_make_monitor_term(msg_env, &mon),
                                 fine::encode(msg_env, mon_pid));
     enif_send(env, &this->pid, msg_env, msg);
@@ -135,16 +131,24 @@ struct TestResource {
   }
 
   // {dyncall}
-  void dynamic_call(ErlNifEnv* /*env*/, void* call_data) {
-    DyncallData* data = static_cast<DyncallData*>(call_data);
+  void dynamic_call(ErlNifEnv * /*env*/, void *call_data) {
+    DyncallData *data = static_cast<DyncallData *>(call_data);
     switch (data->op) {
-    case '+': data->res = data->x + data->y; break;
-    case '-': data->res = data->x - data->y; break;
-    case '*': data->res = data->x * data->y; break;
-    case '/': data->res = data->y ? data->x / data->y : 0; break;
+    case '+':
+      data->res = data->x + data->y;
+      break;
+    case '-':
+      data->res = data->x - data->y;
+      break;
+    case '*':
+      data->res = data->x * data->y;
+      break;
+    case '/':
+      data->res = data->y ? data->x / data->y : 0;
+      break;
     default:
-        data->res = 0;
-        break;
+      data->res = 0;
+      break;
     }
   }
 };
@@ -469,7 +473,9 @@ fine::Term resource_binary(ErlNifEnv *env,
 }
 FINE_NIF(resource_binary, 0);
 
-fine::Term resource_monitor_process(ErlNifEnv* env, fine::ResourcePtr<TestResource> obj, ErlNifPid mon_pid) {
+fine::Term resource_monitor_process(ErlNifEnv *env,
+                                    fine::ResourcePtr<TestResource> obj,
+                                    ErlNifPid mon_pid) {
   ErlNifMonitor mon;
   int error = enif_monitor_process(env, obj.get(), &mon_pid, &mon);
   if (error) {
@@ -480,37 +486,33 @@ fine::Term resource_monitor_process(ErlNifEnv* env, fine::ResourcePtr<TestResour
 }
 FINE_NIF(resource_monitor_process, 0);
 
-fine::Term resource_select_stop(ErlNifEnv* env, fine::ResourcePtr<TestResource> obj) {
+fine::Term resource_select_stop(ErlNifEnv *env,
+                                fine::ResourcePtr<TestResource> obj) {
   ErlNifEvent event = create_test_event();
   if (!is_valid_test_event(event)) {
-      return fine::encode(env, fine::Error(std::string_view{"create_test_event"}));
+    return fine::encode(env,
+                        fine::Error(std::string_view{"create_test_event"}));
   }
-  int rc = enif_select(env,
-                       event,
-                       ERL_NIF_SELECT_STOP,
-                       obj.get(),
-                       &obj->pid,
-                       fine::encode(env, atoms::undefined)
-                      );
+  int rc = enif_select(env, event, ERL_NIF_SELECT_STOP, obj.get(), &obj->pid,
+                       fine::encode(env, atoms::undefined));
   if (rc < 0) {
-    return fine::encode(env, fine::Error(std::make_tuple(std::string_view("enif_select"), int64_t(rc))));
+    return fine::encode(
+        env, fine::Error(std::make_tuple(std::string_view("enif_select"),
+                                         int64_t(rc))));
   }
   return fine::encode(env, fine::Ok(test_event_id(event)));
 }
 FINE_NIF(resource_select_stop, 0);
 
-fine::Term resource_dyncall_op(ErlNifEnv* env, fine::Term resource, int64_t op, int64_t x, int64_t y) {
+fine::Term resource_dyncall_op(ErlNifEnv *env, fine::Term resource, int64_t op,
+                               int64_t x, int64_t y) {
   auto data = TestResource::DyncallData{op, x, y, 0};
-  int rc = enif_dynamic_resource_call(env,
-                                      fine::encode(env, atoms::ElixirFinestNIF),
-                                      fine::encode(env, atoms::TestResource),
-                                      resource,
-                                      &data
-                                     );
+  int rc = enif_dynamic_resource_call(
+      env, fine::encode(env, atoms::ElixirFinestNIF),
+      fine::encode(env, atoms::TestResource), resource, &data);
   if (rc == 0) {
     return fine::encode(env, fine::Ok(data.res));
-  }
-  else {
+  } else {
     return fine::encode(env, atoms::error);
   }
 }
