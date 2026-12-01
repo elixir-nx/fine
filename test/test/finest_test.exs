@@ -29,9 +29,126 @@ defmodule FinestTest do
       assert NIF.codec_term([1, 2, 3]) == [1, 2, 3]
     end
 
+    test "int8" do
+      assert NIF.codec_int8(10) == 10
+      assert NIF.codec_int8(-10) == -10
+
+      assert_raise ArgumentError,
+                   "decode failed, signed integer cannot be encoded in 8 bits, got: 128",
+                   fn ->
+                     NIF.codec_int8(0x80)
+                   end
+
+      assert_raise ArgumentError,
+                   "decode failed, signed integer cannot be encoded in 8 bits, got: -129",
+                   fn ->
+                     NIF.codec_int8(-0x80 - 1)
+                   end
+
+      assert_raise ArgumentError, "decode failed, expected an integer, got: 1.000000e+01", fn ->
+        NIF.codec_int8(10.0)
+      end
+    end
+
+    test "uint8" do
+      assert NIF.codec_uint8(10)
+
+      assert_raise ArgumentError,
+                   "decode failed, unsigned integer cannot be encoded in 8 bits, got: 256",
+                   fn ->
+                     NIF.codec_uint8(0xFF + 1)
+                   end
+
+      assert_raise ArgumentError, "decode failed, expected an unsigned integer, got: -10", fn ->
+        NIF.codec_uint8(-10)
+      end
+    end
+
+    test "int16" do
+      assert NIF.codec_int16(10) == 10
+      assert NIF.codec_int16(-10) == -10
+
+      assert_raise ArgumentError,
+                   "decode failed, signed integer cannot be encoded in 16 bits, got: 32768",
+                   fn ->
+                     NIF.codec_int16(0x8000)
+                   end
+
+      assert_raise ArgumentError,
+                   "decode failed, signed integer cannot be encoded in 16 bits, got: -32769",
+                   fn ->
+                     NIF.codec_int16(-0x8000 - 1)
+                   end
+
+      assert_raise ArgumentError, "decode failed, expected an integer, got: 1.000000e+01", fn ->
+        NIF.codec_int16(10.0)
+      end
+    end
+
+    test "uint16" do
+      assert NIF.codec_uint16(10)
+
+      assert_raise ArgumentError,
+                   "decode failed, unsigned integer cannot be encoded in 16 bits, got: 65536",
+                   fn ->
+                     NIF.codec_uint16(0xFFFF + 1)
+                   end
+
+      assert_raise ArgumentError, "decode failed, expected an unsigned integer, got: -10", fn ->
+        NIF.codec_uint16(-10)
+      end
+    end
+
+    test "int32" do
+      assert NIF.codec_int32(10) == 10
+      assert NIF.codec_int32(-10) == -10
+
+      assert_raise ArgumentError,
+                   "decode failed, signed integer cannot be encoded in 32 bits, got: 2147483648",
+                   fn ->
+                     NIF.codec_int32(0x8000_0000)
+                   end
+
+      assert_raise ArgumentError,
+                   "decode failed, signed integer cannot be encoded in 32 bits, got: -2147483649",
+                   fn ->
+                     NIF.codec_int32(-0x8000_0000 - 1)
+                   end
+
+      assert_raise ArgumentError, "decode failed, expected an integer, got: 1.000000e+01", fn ->
+        NIF.codec_int32(10.0)
+      end
+    end
+
+    test "uint32" do
+      assert NIF.codec_uint32(10)
+
+      assert_raise ArgumentError,
+                   "decode failed, unsigned integer cannot be encoded in 32 bits, got: 4294967296",
+                   fn ->
+                     NIF.codec_uint32(0xFFFF_FFFF + 1)
+                   end
+
+      assert_raise ArgumentError, "decode failed, expected an unsigned integer, got: -10", fn ->
+        NIF.codec_uint32(-10)
+      end
+    end
+
     test "int64" do
       assert NIF.codec_int64(10) == 10
       assert NIF.codec_int64(-10) == -10
+
+      assert_raise ArgumentError,
+                   "decode failed, expected an integer, got: 9223372036854775808",
+                   fn ->
+                     NIF.codec_int64(0x8000_0000_0000_0000)
+                   end
+
+      assert_raise ArgumentError,
+                   "decode failed, expected an integer, got: -9223372036854775809",
+                   fn ->
+                     NIF.codec_int64(-0x8000_0000_0000_0000 - 1)
+                   end
 
       assert_raise ArgumentError, "decode failed, expected an integer, got: 1.000000e+01", fn ->
         NIF.codec_int64(10.0)
@@ -40,6 +157,12 @@ defmodule FinestTest do
 
     test "uint64" do
       assert NIF.codec_uint64(10)
+
+      assert_raise ArgumentError,
+                   "decode failed, expected an unsigned integer, got: 18446744073709551616",
+                   fn ->
+                     NIF.codec_uint64(0xFFFF_FFFF_FFFF_FFFF + 1)
+                   end
 
       assert_raise ArgumentError, "decode failed, expected an unsigned integer, got: -10", fn ->
         NIF.codec_uint64(-10)
