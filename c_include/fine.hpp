@@ -607,8 +607,8 @@ template <> struct Decoder<int8_t> {
     }
     if (integer < std::numeric_limits<int8_t>::min() ||
         integer > std::numeric_limits<int8_t>::max()) {
-      return DecodeError{"decode failed, signed integer "
-                         "cannot be encoded in 8 bits", term};
+      return DecodeError{"decode failed, the given integer "
+                         "cannot be encoded in 8 bits (signed)", term};
     }
     return static_cast<int8_t>(integer);
   }
@@ -622,8 +622,8 @@ template <> struct Decoder<uint8_t> {
       return DecodeError{"decode failed, expected an unsigned integer", term};
     }
     if (integer > std::numeric_limits<uint8_t>::max()) {
-      return DecodeError{"decode failed, unsigned integer "
-                         "cannot be encoded in 8 bits", term};
+      return DecodeError{"decode failed, the given integer "
+                         "cannot be encoded in 8 bits (unsigned)", term};
     }
     return static_cast<uint8_t>(integer);
   }
@@ -638,8 +638,8 @@ template <> struct Decoder<int16_t> {
     }
     if (integer < std::numeric_limits<int16_t>::min() ||
         integer > std::numeric_limits<int16_t>::max()) {
-      return DecodeError{"decode failed, signed integer "
-                         "cannot be encoded in 16 bits", term};
+      return DecodeError{"decode failed, the given integer "
+                         "cannot be encoded in 16 bits (signed)", term};
     }
     return static_cast<int16_t>(integer);
   }
@@ -653,8 +653,8 @@ template <> struct Decoder<uint16_t> {
       return DecodeError{"decode failed, expected an unsigned integer", term};
     }
     if (integer > std::numeric_limits<uint16_t>::max()) {
-      return DecodeError{"decode failed, unsigned integer "
-                         "cannot be encoded in 16 bits", term};
+      return DecodeError{"decode failed, the given integer "
+                         "cannot be encoded in 16 bits (unsigned)", term};
     }
     return static_cast<uint16_t>(integer);
   }
@@ -669,8 +669,8 @@ template <> struct Decoder<int32_t> {
     }
     if (integer < std::numeric_limits<int32_t>::min() ||
         integer > std::numeric_limits<int32_t>::max()) {
-      return DecodeError{"decode failed, signed integer "
-                         "cannot be encoded in 32 bits", term};
+      return DecodeError{"decode failed, the given integer "
+                         "cannot be encoded in 32 bits (signed)", term};
     }
     return static_cast<int32_t>(integer);
   }
@@ -684,8 +684,8 @@ template <> struct Decoder<uint32_t> {
       return DecodeError{"decode failed, expected an unsigned integer", term};
     }
     if (integer > std::numeric_limits<uint32_t>::max()) {
-      return DecodeError{"decode failed, unsigned integer "
-                         "cannot be encoded in 32 bits", term};
+      return DecodeError{"decode failed, the given integer "
+                         "cannot be encoded in 32 bits (unsigned)", term};
     }
     return static_cast<uint32_t>(integer);
   }

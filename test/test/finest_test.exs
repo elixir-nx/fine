@@ -34,13 +34,13 @@ defmodule FinestTest do
       assert NIF.codec_int8(-10) == -10
 
       assert_raise ArgumentError,
-                   "decode failed, signed integer cannot be encoded in 8 bits, got: 128",
+                   "decode failed, the given integer cannot be encoded in 8 bits (signed), got: 128",
                    fn ->
                      NIF.codec_int8(0x80)
                    end
 
       assert_raise ArgumentError,
-                   "decode failed, signed integer cannot be encoded in 8 bits, got: -129",
+                   "decode failed, the given integer cannot be encoded in 8 bits (signed), got: -129",
                    fn ->
                      NIF.codec_int8(-0x80 - 1)
                    end
@@ -54,7 +54,7 @@ defmodule FinestTest do
       assert NIF.codec_uint8(10)
 
       assert_raise ArgumentError,
-                   "decode failed, unsigned integer cannot be encoded in 8 bits, got: 256",
+                   "decode failed, the given integer cannot be encoded in 8 bits (unsigned), got: 256",
                    fn ->
                      NIF.codec_uint8(0xFF + 1)
                    end
@@ -69,13 +69,13 @@ defmodule FinestTest do
       assert NIF.codec_int16(-10) == -10
 
       assert_raise ArgumentError,
-                   "decode failed, signed integer cannot be encoded in 16 bits, got: 32768",
+                   "decode failed, the given integer cannot be encoded in 16 bits (signed), got: 32768",
                    fn ->
                      NIF.codec_int16(0x8000)
                    end
 
       assert_raise ArgumentError,
-                   "decode failed, signed integer cannot be encoded in 16 bits, got: -32769",
+                   "decode failed, the given integer cannot be encoded in 16 bits (signed), got: -32769",
                    fn ->
                      NIF.codec_int16(-0x8000 - 1)
                    end
@@ -89,7 +89,7 @@ defmodule FinestTest do
       assert NIF.codec_uint16(10)
 
       assert_raise ArgumentError,
-                   "decode failed, unsigned integer cannot be encoded in 16 bits, got: 65536",
+                   "decode failed, the given integer cannot be encoded in 16 bits (unsigned), got: 65536",
                    fn ->
                      NIF.codec_uint16(0xFFFF + 1)
                    end
@@ -104,13 +104,13 @@ defmodule FinestTest do
       assert NIF.codec_int32(-10) == -10
 
       assert_raise ArgumentError,
-                   "decode failed, signed integer cannot be encoded in 32 bits, got: 2147483648",
+                   "decode failed, the given integer cannot be encoded in 32 bits (signed), got: 2147483648",
                    fn ->
                      NIF.codec_int32(0x8000_0000)
                    end
 
       assert_raise ArgumentError,
-                   "decode failed, signed integer cannot be encoded in 32 bits, got: -2147483649",
+                   "decode failed, the given integer cannot be encoded in 32 bits (signed), got: -2147483649",
                    fn ->
                      NIF.codec_int32(-0x8000_0000 - 1)
                    end
@@ -124,7 +124,7 @@ defmodule FinestTest do
       assert NIF.codec_uint32(10)
 
       assert_raise ArgumentError,
-                   "decode failed, unsigned integer cannot be encoded in 32 bits, got: 4294967296",
+                   "decode failed, the given integer cannot be encoded in 32 bits (unsigned), got: 4294967296",
                    fn ->
                      NIF.codec_uint32(0xFFFF_FFFF + 1)
                    end
